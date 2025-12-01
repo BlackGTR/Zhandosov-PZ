@@ -1,0 +1,25 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+
+stages:
+  - build
+
+build-jar:
+  stage: build
+  tags:
+    - saas-linux-small-amd64
+  image: maven:3.9-eclipse-temurin-21-alpine
+
+  script:
+    # Сборка проекта
+    - mvn clean compile test package
+
+    # Проверка результата
+    - echo "Сборка завершена. Созданные файлы:"
+    - find ./target -name "*.jar" -type f
+
+  artifacts:
+    paths:
+      - target/*.jar
+    expire_in: 1 week
